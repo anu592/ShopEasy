@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopEasy - E-commerce</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body {background:#f4f4f4;color:#333;}
+header {background:#2d3436;color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;}
+header h1 {font-size:24px;}
+nav a {color:white;margin:0 15px;text-decoration:none;}
+nav a:hover{text-decoration:underline;}
+.container {padding:30px;text-align:center;}
+.categories,.subcategories,.products,.cart-items {display:flex;flex-wrap:wrap;justify-content:center;gap:20px;}
+.card {background:white;border-radius:10px;padding:15px;width:180px;box-shadow:0 2px 5px rgba(0,0,0,0.2);transition:transform .2s;cursor:pointer;}
+.card:hover{transform:scale(1.05);}
+.card img{width:100%;height:130px;border-radius:10px;object-fit:cover;}
+.card h3{margin-top:10px;font-size:18px;}
+button{margin-top:10px;padding:8px 15px;background:#0984e3;border:none;color:white;border-radius:5px;cursor:pointer;}
+button:hover{background:#74b9ff;}
+.back-btn{margin:20px auto;display:block;}
+.cart-item{background:white;border-radius:8px;padding:10px;width:280px;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+input,textarea{padding:8px;width:100%;margin:8px 0;border:1px solid #ccc;border-radius:5px;}
+form{max-width:400px;margin:0 auto;text-align:left;background:white;padding:20px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+.review{background:#fff;border-radius:8px;padding:10px;margin-top:10px;box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ShopEasy</h1>
+  <nav>
+    <a href="#" onclick="showCategories()">Home</a>
+    <a href="#" onclick="showCart()">Cart 🛒 (<span id='cartCount'>0</span>)</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h2 id="title">Shop by Category</h2>
+  <div id="content" class="categories"></div>
+</div>
+
+<script>
+const data = {
+  "Electronics": {
+    img:"https://www.hqts.com/wp-content/uploads/2023/07/Blog-Image-1-1.png",
+    sub:{
+      "Mobiles":[
+        {name:"iPhone",price:700,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZcEWq_E26AjgM2QhKYND0FQ318_3mCTZmiA&s"},
+        {name:"Samsung",price:300,img:"https://rukminim2.flixcart.com/image/480/640/xif0q/mobile/0/7/s/-original-imahgy26hqbqjfgb.jpeg?q=90"},
+         {name:"Vivo",price:200,img:"https://cdn.beebom.com/mobile/vivo-x200/vivo-x200-camera-front-back-design-night-black-.png"},
+        {name:"Oppo",price:100,img:"https://www.oppo.com/content/dam/oppo/common/mkt/v2-2/reno14-series/list-page/reno14/448-600-green-v1.png"},
+         {name:"Poco",price:200,img:"https://rukminim2.flixcart.com/image/480/640/xif0q/mobile/s/b/b/c65-mzb0g8nin-poco-original-imagw6j2zrevwvtn.jpeg?q=90"},
+        {name:"Redmi",price:500,img:"https://m.media-amazon.com/images/I/81CQZB2t52L.jpg"}
+      ],
+      "Laptops":[
+        {name:"MacBook Pro",price:2000,img:"https://images.unsplash.com/photo-1517336714731-489689fd1ca8?ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8bWFjYm9vayUyMHByb3xlbnwwfHwwfHx8MA%3D%3D&fm=jpg&q=60&w=3000"},
+        {name:"HP Pavilion",price:950,img:"https://images-cdn.ubuy.co.in/64ccb2559d908f42222b598a-hp-pavilion-13-3-fhd-intel-core-i3.jpg"},
+        {name:"Dell",price:800,img:"https://blogs.windows.com/wp-content/uploads/sites/2/2016/09/Dell-XPS-5.jpg"},
+        {name:"Lenovo",price:950,img:"https://p3-ofp.static.pub//fes/cms/2024/05/17/t7s0iw77gpx1asifnfouhk4y23pvh0503560.png"},
+        {name:"Asus",price:900,img:"https://www.asus.com/media/Odin/Websites/global/ProductLine/20200824120814.jpg"},
+        {name:"Acer",price:750,img:"https://5.imimg.com/data5/SELLER/Default/2022/11/VY/TM/OH/139444584/acer-laptop-aspire-3.jpg"}
+      ]
+    }
+  },
+  "Fashion": {
+    img:"https://thevou.com/wp-content/uploads/2023/11/What-is-Fashion.jpg",
+    sub:{
+      "Men":[
+        {name:"T-Shirt",price:25,img:"https://thebridgestore.in/cdn/shop/files/JColeFront.jpg?v=1756449359"},
+        {name:"Jeans",price:40,img:"https://m.media-amazon.com/images/I/91E69wClQ4L._AC_UY1100_.jpg"},
+        {name:"Casual",price:20,img:"https://cdn.shopify.com/s/files/1/0598/1070/9672/files/vjvnow-1_8089e9a6-d4dd-41c1-bc5c-c9d7c3d5965a_480x480.jpg?v=1723104002"},
+        {name:"Jogger",price:15,img:"https://assets.ajio.com/medias/sys_master/root/20241112/c8o6/6732b134f9b8ef490b158a9b/-473Wx593H-700695913-black-MODEL.jpg"},
+        {name:"Suits",price:30,img:"https://i.etsystatic.com/46398523/r/il/610074/5378070134/il_1080xN.5378070134_bdhz.jpg"},
+        {name:"Shirt",price:20,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTYcJ01hRHe5VTwy83W-sgEx78quigIlWXY4g&s"}
+      ],
+      "Women":[
+        {name:"Dress",price:60,img:"https://images.biba.in/dw/image/v2/BKQK_PRD/on/demandware.static/-/Sites-biba-product-catalog/default/dwba3033d5/images/aw23/fstve2058aw23nvy_1-1.jpg?sw=502&sh=753&q=100&strip=false"},
+        {name:"Handbag",price:35,img:"https://www.torani.in/cdn/shop/files/12-01-24TORANI4036_700x.png?v=1752320123"},
+        {name:"Sandals",price:30,img:"https://m.media-amazon.com/images/I/51OlQZB7CzL._AC_UY1000_.jpg"},
+        {name:"Watch",price:45,img:"https://m.media-amazon.com/images/I/616jllf33ZL._AC_UY1000_.jpg"},
+        {name:"Kurti",price:60,img:"https://www.everbloomindia.com/cdn/shop/files/SMP00319_800x.jpg?v=1751701723"},
+        {name:"Jwells",price:40,img:"https://bluenile-blog.r2net.com/wp-content/uploads/Timeless-Jewelry-Hero-1024x640.jpg"}
+      ]
+    }
+  },
+  "Home Appliances": {
+    img:"https://5.imimg.com/data5/SELLER/Default/2023/7/328295996/SW/LO/UL/30047847/home-appliance.jpg",
+    sub:{
+      "Kitchen":[
+        {name:"Microwave",price:150,img:"https://5.imimg.com/data5/NU/QE/MY-8657522/microwave-oven.jpg"},
+        {name:"Mixer Grinder",price:80,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR9PGOfM5R_cRJ870TWXLJT_mJc7wBS1z_yVw&s"},
+         {name:"Refrigerator",price:158,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSh_6JeYvoraVuGdCF41KI9iBtCEvD6LWYu3A&s"},
+        {name:"Induction Stove",price:58,img:"https://www.rasoishop.com/cdn/shop/files/8901365419587-8.jpg?v=1690612080"},
+         {name:"Electric Kettle",price:40,img:"https://m.media-amazon.com/images/I/51Q11RNy8dL._AC_UF894,1000_QL80_.jpg"},
+        {name:"Toaster",price:35,img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbTAkl6si0zW7vqn9o9qn1ex-RKlt8ANrgkg&s"}
+      ],
+      "Cleaning":[
+        {name:"Vacuum Cleaner",price:120,img:"https://www.domesticappliances.philips.co.in/cdn/shop/files/NEWFC9352_01_1_78044d91-89f1-48e8-8097-39a422f800c5.png?v=1756195748&width=600"},
+        {name:"Washing Machine",price:400,img:"https://whirlpoolindia.vtexassets.com/arquivos/ids/164350-800-auto?v=638731268849000000&width=800&height=auto&aspect=true"},
+        {name:"Spin mop",price:60,img:"https://images.jdmagicbox.com/quickquotes/images_main/wotra-p300-easy-spin-mop-bucket-spin-mop-disk-with-2-microfiber-refills-c-blue-2227098765-lo2kzpos.jpg"},
+        {name:"Broom",price:15,img:"https://dookan.com/cdn/shop/files/Floor_Cleaning_Broom_Jhadu.png?v=1756381358"},
+        {name:"Microfiber Cloth",price:30,img:"https://www.thespruce.com/thmb/YDgzLC26yy3voF0FlA8JL2tgbPQ=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/spr-best-microfiber-cleaning-cloths-tout-997ce74fcd8d4629968b82a75c1e87f9.jpg"},
+        {name:"Scrubbing Brush",price:10,img:"https://hibacart.com/cdn/shop/files/IMG_20250208_001444.jpg?v=1739033044&width=1224"}
+      ]
+    }
+  }
+};
+
+let cart = [];
+let reviews = {}; // {productName: [ {name:"", text:""} ]}
+
+const content=document.getElementById("content");
+const title=document.getElementById("title");
+const cartCount=document.getElementById("cartCount");
+
+function showCategories(){
+  title.textContent="Shop by Category";
+  content.innerHTML="";
+  for(let cat in data){
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`<img src="${data[cat].img}"><h3>${cat}</h3>`;
+    div.onclick=()=>showSubcategories(cat);
+    content.appendChild(div);
+  }
+}
+
+function showSubcategories(category){
+  title.textContent=`${category} - Subcategories`;
+  content.innerHTML="";
+  const subs=data[category].sub;
+  for(let sub in subs){
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`<img src="${subs[sub][0].img}"><h3>${sub}</h3>`;
+    div.onclick=()=>showProducts(category,sub);
+    content.appendChild(div);
+  }
+  addBackButton(showCategories);
+}
+
+function showProducts(category,sub){
+  title.textContent=`${sub} - Products`;
+  content.innerHTML="";
+  const products=data[category].sub[sub];
+  products.forEach(p=>{
+    const div=document.createElement("div");
+    div.className="card";
+    div.innerHTML=`<img src="${p.img}"><h3>${p.name}</h3><p>$${p.price}</p>
+    <button onclick='addToCart("${p.name}",${p.price},"${p.img}")'>Add to Cart</button>
+    <button onclick='showProductDetails("${p.name}","${p.img}",${p.price})'>View Details</button>`;
+    content.appendChild(div);
+  });
+  addBackButton(()=>showSubcategories(category));
+}
+
+function addToCart(name,price,img){
+  cart.push({name,price,img});
+  alert(name+" added to cart!");
+  cartCount.textContent=cart.length;
+}
+
+function showCart(){
+  title.textContent="Your Cart";
+  content.innerHTML="";
+  if(cart.length===0){content.innerHTML="<p>Your cart is empty.</p>";return;}
+  let total=0;
+  const div=document.createElement("div");
+  div.className="cart-items";
+  cart.forEach(item=>{
+    total+=item.price;
+    const c=document.createElement("div");
+    c.className="cart-item";
+    c.innerHTML=`<img src='${item.img}' style='width:100%;height:150px;object-fit:cover;border-radius:8px;'>
+      <h3>${item.name}</h3><p>$${item.price}</p>`;
+    div.appendChild(c);
+  });
+  content.appendChild(div);
+  const orderBtn=document.createElement("button");
+  orderBtn.textContent=`Proceed to Order ($${total})`;
+  orderBtn.onclick=showOrderForm;
+  content.appendChild(orderBtn);
+  addBackButton(showCategories);
+}
+
+function showOrderForm(){
+  title.textContent="Place Your Order";
+  content.innerHTML=`
+  <form onsubmit="submitOrder(event)">
+    <label>Name:</label><input type='text' id='custName' required>
+    <label>Address:</label><textarea id='custAddress' required></textarea>
+    <label>Phone:</label><input type='text' id='custPhone' required>
+    <button type='submit'>Place Order</button>
+  </form>`;
+  addBackButton(showCart);
+}
+
+function submitOrder(e){
+  e.preventDefault();
+  alert("Order placed successfully! 🎉");
+  cart=[];cartCount.textContent=0;
+  showCategories();
+}
+
+function showProductDetails(name,img,price){
+  title.textContent=name+" - Details";
+  content.innerHTML=`
+    <div class='card' style='width:250px;margin:auto;'>
+      <img src='${img}'><h3>${name}</h3><p>Price: $${price}</p>
+      <button onclick='addToCart("${name}",${price},"${img}")'>Add to Cart</button>
+    </div>
+    <h3 style='margin-top:20px;'>Customer Reviews</h3>
+    <div id='reviewList'></div>
+    <form onsubmit='addReview(event,"${name}")'>
+      <input type='text' id='reviewerName' placeholder='Your name' required>
+      <textarea id='reviewText' placeholder='Write a review...' required></textarea>
+      <button type='submit'>Submit Review</button>
+    </form>`;
+  renderReviews(name);
+  addBackButton(showCategories);
+}
+
+function addReview(e,product){
+  e.preventDefault();
+  const n=document.getElementById("reviewerName").value;
+  const t=document.getElementById("reviewText").value;
+  if(!reviews[product]) reviews[product]=[];
+  reviews[product].push({name:n,text:t});
+  document.getElementById("reviewerName").value="";
+  document.getElementById("reviewText").value="";
+  renderReviews(product);
+}
+
+function renderReviews(product){
+  const list=document.getElementById("reviewList");
+  list.innerHTML="";
+  if(!reviews[product] || reviews[product].length===0){list.innerHTML="<p>No reviews yet.</p>";return;}
+  reviews[product].forEach(r=>{
+    const div=document.createElement("div");
+    div.className="review";
+    div.innerHTML=`<strong>${r.name}</strong><p>${r.text}</p>`;
+    list.appendChild(div);
+  });
+}
+
+function addBackButton(cb){
+  const back=document.createElement("button");
+  back.textContent="⬅ Back";
+  back.className="back-btn";
+  back.onclick=cb;
+  content.appendChild(back);
+}
+
+showCategories();
+</script>
+</body>
+</html>
